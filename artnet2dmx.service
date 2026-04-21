@@ -1,0 +1,21 @@
+
+#Contents of /etc/systemd/system/artnet2dmx.service
+#systemctl daemon-reload
+#systemctl enable artnet2dmx.service
+#systemctl start artnet2dmx.service
+
+[Unit]
+Description=artnet2dmx Gateway
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/artnet2dmx
+ExecStart=/opt/artnet2dmx/.venv/bin/python /opt/artnet2dmx/artnet2dmx.py
+Restart=on-failure
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

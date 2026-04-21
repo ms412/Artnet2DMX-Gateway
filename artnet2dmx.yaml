@@ -1,0 +1,18 @@
+app:
+  name: Artnet2DMX Gateway
+  version: "0.9.1"
+
+logging:
+  name: ARTNET2DMX
+  mode: LOGFILE
+  # mode: SYSLOG
+  # server: localhost
+  level: DEBUG
+  file: ./artnet2dmx.log
+
+server:
+  host: 192.168.2.127
+  port: 6454
+  # mode: THROUGH  # forward every packet
+  mode: CHANGES   # only forward when data changes
+  serial: /dev/ttyUSB0
