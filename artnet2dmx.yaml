@@ -7,11 +7,11 @@ logging:
   mode: LOGFILE
   # mode: SYSLOG
   # server: localhost
-  level: DEBUG
+  level: INFO
   file: ./artnet2dmx.log
 
 server:
-  host: 192.168.2.127
+  host: 0.0.0.0
   port: 6454
   # mode: THROUGH  # forward every packet
   mode: CHANGES   # only forward when data changes
