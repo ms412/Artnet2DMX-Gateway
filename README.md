@@ -21,18 +21,25 @@ artnet2dmx.py              application entry point
 artnet2dmx.yaml            runtime configuration
 artnet2dmx.service         example systemd service unit
 requirements.txt           Python dependencies
+requirements-dev.txt       development/test dependencies
 src/
   artnet2dmx/              main package
     __init__.py            package exports
     artnet_server.py       Art-Net UDP server
     dmx_serial.py          DMX serial writer and change detection
     logger.py              logger setup and rotating file handler
+tests/                     pytest unit tests
+  conftest.py              shared fixtures and helpers
+  test_artnet_server.py    Art-Net server tests
+  test_dmx_serial.py       DMX serial tests
+  test_logger.py           logger tests
+  test_main.py             entry point tests
 ```
 
 ## Requirements
 
 - Linux host (recommended for serial DMX output)
-- Python 3.8+
+- Python 3.11+
 - A USB/serial DMX interface
 
 Python dependencies are listed in requirements.txt.
@@ -55,17 +62,23 @@ pip install -r requirements.txt
 Edit artnet2dmx.yaml:
 
 ```yaml
+app:
+  name: Artnet2DMX Gateway
+  version: "1.0.0"
+
 logging:
   name: ARTNET2DMX
   mode: LOGFILE        # PRINT | LOGFILE | SYSLOG
-  level: DEBUG         # DEBUG | INFO
-  file: ./artnet2dmx.log
+  # mode: SYSLOG
   # server: localhost  # only used for SYSLOG mode
+  level: INFO          # DEBUG | INFO
+  file: ./artnet2dmx.log
 
 server:
-  host: 192.168.2.127
+  host: 0.0.0.0
   port: 6454
-  mode: CHANGES        # CHANGES | THROUGH
+  # mode: THROUGH     # forward every packet
+  mode: CHANGES       # only forward when data changes
   serial: /dev/ttyUSB0
 ```
 
