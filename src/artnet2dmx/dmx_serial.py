@@ -8,12 +8,9 @@ __author__ = "Markus Schiesser"
 __contact__ = "M.Schiesser@gmail.com"
 
 import time
-import os
 import logging
 
-if os.name == "posix":
-    import fcntl
-
+import fcntl
 import serial
 
 

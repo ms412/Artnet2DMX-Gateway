@@ -1,39 +1,41 @@
 """Shared fixtures for artnet2dmx test suite."""
 
 import sys
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 
 
-# --- Mock platform-specific modules before any src imports ---
-# fcntl is Linux-only; serial requires hardware. We mock both so tests run anywhere.
-
-_mock_fcntl = MagicMock()
+# --- Ensure serial module is available for import ---
+# On systems without pyserial installed, we inject a mock so dmx_serial can import.
+# On systems with pyserial, this is a no-op (setdefault won't override).
 _mock_serial_module = MagicMock()
-
-# Provide constants that DMXSerial references from the serial module
 _mock_serial_module.EIGHTBITS = 8
 _mock_serial_module.PARITY_NONE = "N"
 _mock_serial_module.STOPBITS_TWO = 2
-
-sys.modules.setdefault("fcntl", _mock_fcntl)
 sys.modules.setdefault("serial", _mock_serial_module)
+
+# Similarly for fcntl on Windows
+_mock_fcntl_module = MagicMock()
+sys.modules.setdefault("fcntl", _mock_fcntl_module)
 
 
 @pytest.fixture()
 def mock_serial():
-    """Return a fresh MagicMock representing a serial.Serial instance."""
-    mock = MagicMock()
-    _mock_serial_module.Serial.return_value = mock
-    return mock
+    """Return a fresh MagicMock representing a serial.Serial instance.
+
+    Patches serial.Serial to return this mock regardless of platform.
+    """
+    mock_instance = MagicMock()
+    with patch("src.artnet2dmx.dmx_serial.serial.Serial", return_value=mock_instance):
+        yield mock_instance
 
 
 @pytest.fixture()
-def mock_fcntl():
-    """Return the mocked fcntl module for asserting ioctl calls."""
-    _mock_fcntl.reset_mock()
-    return _mock_fcntl
+def mock_ioctl():
+    """Patch fcntl.ioctl and yield the mock for assertions."""
+    with patch("src.artnet2dmx.dmx_serial.fcntl.ioctl") as mock:
+        yield mock
 
 
 def build_artnet_packet(dmx_data: bytes, universe: int = 0) -> bytes:
