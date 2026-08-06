@@ -16,12 +16,18 @@ Artnet2DMX receives Art-Net DMX packets on UDP and forwards them to a DMX serial
 
 ## Project Layout
 
-- artnet2dmx.py: application entry point
-- artnet2dmx.yaml: runtime configuration
-- artnet2dmx.service: example systemd service unit
-- src/artnetServer.py: Art-Net UDP server
-- src/dmxSerial.py: DMX serial writer and change detection
-- src/logger.py: logger setup and rotating file handler
+```
+artnet2dmx.py              application entry point
+artnet2dmx.yaml            runtime configuration
+artnet2dmx.service         example systemd service unit
+requirements.txt           Python dependencies
+src/
+  artnet2dmx/              main package
+    __init__.py            package exports
+    artnet_server.py       Art-Net UDP server
+    dmx_serial.py          DMX serial writer and change detection
+    logger.py              logger setup and rotating file handler
+```
 
 ## Requirements
 
@@ -111,3 +117,33 @@ journalctl -u artnet2dmx.service -f
 - Service fails to start:
   - Validate service file path and ExecStart interpreter
   - Ensure dependencies are installed in .venv
+
+## Testing
+
+The project uses pytest. Tests mock hardware dependencies (serial port, fcntl) so they
+run on any platform without physical DMX hardware.
+
+Install test dependencies:
+
+```bash
+. .venv/bin/activate
+pip install -r requirements-dev.txt
+```
+
+Run all tests:
+
+```bash
+pytest
+```
+
+Run with coverage report:
+
+```bash
+pytest --cov=src/artnet2dmx --cov-report=term-missing
+```
+
+Run a specific test module:
+
+```bash
+pytest tests/test_artnet_server.py -v
+```
